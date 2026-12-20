@@ -5,7 +5,7 @@ permissions:
 jobs:
   corners:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,6 +15,7 @@ jobs:
       - run: python3 verify.py --output /tmp/corners.csv
       - run: python3 step.py --output /tmp/load_step.json
       - run: python3 regulate.py --output /tmp/regulated.csv
+      - run: python3 regulate.py --max-step-ns 50 --output /tmp/regulated_50ns.csv
       - uses: actions/upload-artifact@v4
         with:
           name: verified-corners
@@ -22,3 +23,4 @@ jobs:
             /tmp/corners.csv
             /tmp/load_step.json
             /tmp/regulated.csv
+            /tmp/regulated_50ns.csv
