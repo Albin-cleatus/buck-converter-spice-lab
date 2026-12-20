@@ -3,9 +3,7 @@
 import argparse
 import json
 from pathlib import Path
-import math
-import re
-import subprocess
+from simulator import run_measurements
 
 ROOT = Path(__file__).resolve().parent
 KEYS = ("startup_max", "pre_avg", "step_min", "step_max", "post_avg")
@@ -15,16 +13,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "results/load_step.json")
     args = parser.parse_args()
-    result = subprocess.run(
-        ["ngspice", "-b", str(ROOT / "circuit/load_step.cir")],
-        capture_output=True, text=True, timeout=60, check=True,
-    )
-    values = {}
-    for key in KEYS:
-        match = re.search(rf"^\s*{key}\s*=\s*([-+0-9.eE]+)", result.stdout, re.M)
-        if not match or not math.isfinite(float(match[1])):
-            raise RuntimeError(f"Measurement failed: {key}\n{result.stdout}\n{result.stderr}")
-        values[key] = float(match[1])
+    values = run_measurements((ROOT / "circuit/load_step.cir").read_text(), KEYS, "open-loop load step")
     # Diagnostic transient envelope for this open-loop model. Deliberately
     # keep startup overvoltage visible rather than claiming regulated startup.
     if not 4.65 <= values["pre_avg"] <= 5.25 or not 4.65 <= values["post_avg"] <= 5.25:

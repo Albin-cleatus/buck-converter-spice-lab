@@ -3,11 +3,8 @@
 import argparse
 import csv
 import itertools
-import math
 from pathlib import Path
-import re
-import subprocess
-import tempfile
+from simulator import run_measurements
 
 ROOT = Path(__file__).resolve().parent
 VIN_VALUES = (10.0, 12.0, 14.0)
@@ -31,22 +28,7 @@ def simulate(vin: float, load: float, inductance: float = INDUCTANCE,
         vin=vin, load=load, on_time=f"{on_time:.12g}",
         inductance=inductance, capacitance=capacitance, esr=esr,
     )
-    with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / "buck.cir"
-        path.write_text(circuit)
-        completed = subprocess.run(
-            ["ngspice", "-b", str(path)], capture_output=True, text=True,
-            check=True, timeout=60,
-        )
-    measured = {}
-    for key in KEYS:
-        match = re.search(rf"^\s*{key}\s*=\s*([-+0-9.eE]+)", completed.stdout, re.M)
-        if match is None:
-            raise RuntimeError(f"Missing {key} for Vin={vin}, R={load}:\n{completed.stdout}\n{completed.stderr}")
-        value = float(match[1])
-        if not math.isfinite(value):
-            raise RuntimeError(f"Nonfinite {key} for Vin={vin}, R={load}")
-        measured[key] = value
+    measured = run_measurements(circuit, KEYS, f"Vin={vin}, R={load}, L={inductance}, C={capacitance}, ESR={esr}")
     ripple = measured["vmax"] - measured["vmin"]
     current_ripple = measured["imax"] - measured["imin"]
     expected_current_ripple = (vin - TARGET) * duty / (inductance * FREQUENCY)
