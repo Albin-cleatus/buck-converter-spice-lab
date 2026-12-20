@@ -1,5 +1,7 @@
 # Switch-level buck converter design study
 
+[![Buck model verification](https://github.com/Albin-cleatus/trial-2/actions/workflows/ci.yml/badge.svg)](https://github.com/Albin-cleatus/trial-2/actions/workflows/ci.yml)
+
 A reproducible design and verification study of an asynchronous 100 kHz buck converter targeting 5 V from a 10–14 V DC input across 3.3–10 Ω resistive loads. A switch-level ngspice model checks the chosen inductance, capacitance and continuous-conduction operating region against first-order calculations. A behavioral feedback controller then addresses the open-loop design's startup overvoltage and DC load regulation.
 
 ## Circuit and sizing
@@ -64,3 +66,5 @@ See the [simulated corner sweep](results/corners.csv), [open-loop transient](res
 ## Design scope
 
 The switch model omits cycle-by-cycle current limit, switching losses from gate drive and MOSFET charge, layout parasitics and temperature dependence. The tolerance stress cases are selected engineering corners. Simulated power efficiency is a model output. A hardware implementation would require a loop stability analysis including delay and component spread, current and voltage protections, part-selection and thermal calculations, PCB layout review, and measured startup, transient and fault tests.
+
+Released under the [MIT License](LICENSE).

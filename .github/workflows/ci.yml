@@ -1,10 +1,15 @@
 name: Buck model verification
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   corners:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y ngspice
       - run: python3 verify.py --output /tmp/corners.csv
       - run: python3 step.py --output /tmp/load_step.json
