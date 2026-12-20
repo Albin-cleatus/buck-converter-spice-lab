@@ -1,0 +1,21 @@
+Asynchronous buck converter - deliberately simplified switch-level model
+VINPUT vin 0 {vin}
+VDRIVE gate 0 PULSE(0 5 0 10n 10n {on_time} 10u)
+SMAIN vin sw gate 0 SWMOD
+.model SWMOD SW(Ron=0.04 Roff=100Meg Vt=2.5 Vh=0.1)
+DFREE 0 sw DMOD
+.model DMOD D(Is=1u N=1.2 Rs=0.08 Cjo=50p)
+LMAIN sw winding {inductance}
+RDCR winding out 0.07
+RESR out cap {esr}
+COUT cap 0 {capacitance}
+RLOAD out 0 {load}
+.tran 50n 6m 0 50n
+.measure tran vavg AVG v(out) FROM=5m TO=6m
+.measure tran vmin MIN v(out) FROM=5m TO=6m
+.measure tran vmax MAX v(out) FROM=5m TO=6m
+.measure tran imin MIN i(LMAIN) FROM=5m TO=6m
+.measure tran imax MAX i(LMAIN) FROM=5m TO=6m
+.measure tran pin AVG par('-v(vin)*i(VINPUT)') FROM=5m TO=6m
+.measure tran pout AVG par('v(out)*v(out)/{load}') FROM=5m TO=6m
+.end

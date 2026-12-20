@@ -1,0 +1,31 @@
+Behavioral voltage-mode controller with soft start, feedforward and PI
+VINPUT vin 0 {vin}
+VREF ref 0 PWL(0 0 4m 5)
+VRAMP ramp 0 PULSE(0 1 0 9.98u 10n 10n 10u)
+BRAW raw 0 V=(v(ref)+0.5*min(v(ref)/0.5,1))/(v(vin)+0.5)+0.01*(v(ref)-v(out))+v(integral)
+BDUTY duty 0 V=min(max(v(raw),0),0.85)
+BINT 0 integral I=20*(v(ref)-v(out))+1000*(v(duty)-v(raw))
+CINT integral 0 1 IC=0
+BGATE gate 0 V=2.5+2.5*tanh(1000*(v(duty)-v(ramp)))
+SMAIN vin sw gate 0 SWMOD
+.model SWMOD SW(Ron=0.04 Roff=100Meg Vt=2.5 Vh=0.1)
+DFREE 0 sw DMOD
+.model DMOD D(Is=1u N=1.2 Rs=0.08 Cjo=50p)
+LMAIN sw winding 47u
+RDCR winding out 0.07
+RESR out cap 0.03
+COUT cap 0 100u IC=0
+RLOAD out 0 10
+VSTEP control 0 PULSE(0 5 30m 100n 100n 100m 200m)
+SLOAD out extra control 0 SWLOAD
+.model SWLOAD SW(Ron=0.001 Roff=100Meg Vt=2.5 Vh=0.1)
+REXTRA extra 0 4.924373
+.tran 100n 60m 0 100n UIC
+.measure tran startup_max MAX v(out) FROM=0 TO=29m
+.measure tran pre_avg AVG v(out) FROM=28m TO=29m
+.measure tran step_min MIN v(out) FROM=30m TO=35m
+.measure tran step_max MAX v(out) FROM=30m TO=35m
+.measure tran post_avg AVG v(out) FROM=58m TO=59m
+.measure tran duty_min MIN v(duty) FROM=0 TO=60m
+.measure tran duty_max MAX v(duty) FROM=0 TO=60m
+.end

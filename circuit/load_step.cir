@@ -1,0 +1,23 @@
+Buck converter load-step response at nominal 12 V, D=0.44
+VINPUT vin 0 12
+VDRIVE gate 0 PULSE(0 5 0 10n 10n 4.39u 10u)
+SMAIN vin sw gate 0 SWMOD
+.model SWMOD SW(Ron=0.04 Roff=100Meg Vt=2.5 Vh=0.1)
+DFREE 0 sw DMOD
+.model DMOD D(Is=1u N=1.2 Rs=0.08 Cjo=50p)
+LMAIN sw winding 47u
+RDCR winding out 0.07
+RESR out cap 0.03
+COUT cap 0 100u
+RLOAD out 0 10
+VSTEP control 0 PULSE(0 5 4m 100n 100n 10m 30m)
+SLOAD out extra control 0 SWLOAD
+.model SWLOAD SW(Ron=0.001 Roff=100Meg Vt=2.5 Vh=0.1)
+REXTRA extra 0 4.924373
+.tran 50n 8m 0 50n
+.measure tran startup_max MAX v(out) FROM=0 TO=3m
+.measure tran pre_avg AVG v(out) FROM=3m TO=4m
+.measure tran step_min MIN v(out) FROM=4m TO=6m
+.measure tran step_max MAX v(out) FROM=4m TO=6m
+.measure tran post_avg AVG v(out) FROM=7m TO=8m
+.end
