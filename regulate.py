@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent
 INDUCTANCE = 68e-6
 CAPACITANCE = 820e-6
 ESR = 0.06
+PEAK_CURRENT_LIMIT_A = 2.2
 KEYS = (
     "startup_max", "pre_avg", "step_min", "step_max", "post_avg", "unload_min",
     "unload_max", "unloaded_avg", "peak_current", "duty_min", "duty_max"
@@ -32,11 +33,20 @@ def simulate(vin: float, inductance: float = INDUCTANCE,
     for event in ("step", "unload"):
         if not 4.65 <= values[f"{event}_min"] <= values[f"{event}_max"] <= 5.35:
             raise AssertionError(f"{event} excursion failed: {values}")
-    if not 0 < values["peak_current"] <= 2.2:
+    if not 0 < values["peak_current"] <= PEAK_CURRENT_LIMIT_A:
         raise AssertionError(f"Inductor peak current failed: {values}")
     if not 0 <= values["duty_min"] <= values["duty_max"] <= 0.850001:
         raise AssertionError(f"Duty clamp failed: {values}")
     return values
+
+
+def regulated_cases():
+    """Return nominal cases followed by every line/L/C/ESR tolerance corner."""
+    for vin in (10, 12, 14):
+        yield vin, INDUCTANCE, CAPACITANCE, ESR
+    for vin, l_scale, c_scale, esr in itertools.product(
+            (10, 12, 14), (0.8, 1.2), (0.8, 1.2), (0.03, 0.09)):
+        yield vin, INDUCTANCE * l_scale, CAPACITANCE * c_scale, esr
 
 
 def main() -> None:
@@ -47,11 +57,7 @@ def main() -> None:
     args = parser.parse_args()
     output = args.output or ROOT / ("results/regulated.csv" if args.max_step_ns == 100 else
                                     "results/regulated_50ns.csv")
-    rows = [simulate(vin, max_step_ns=args.max_step_ns) for vin in (10, 12, 14)]
-    # Sweep every line/L/C/ESR combination for the revised regulated design.
-    for vin, l_scale, c_scale, esr in itertools.product(
-            (10, 12, 14), (0.8, 1.2), (0.8, 1.2), (0.03, 0.09)):
-        rows.append(simulate(vin, INDUCTANCE * l_scale, CAPACITANCE * c_scale, esr, args.max_step_ns))
+    rows = [simulate(*case, max_step_ns=args.max_step_ns) for case in regulated_cases()]
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")

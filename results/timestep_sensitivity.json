@@ -1,0 +1,149 @@
+{
+  "matched_cases": 27,
+  "coarse_max_step_ns": 100,
+  "fine_max_step_ns": 50,
+  "model_peak_current_limit_A": 2.2,
+  "coarse_peak": {
+    "case": {
+      "vin_V": 10.0,
+      "L_H": 5.44e-05,
+      "C_F": 0.000656,
+      "ESR_ohm": 0.03
+    },
+    "peak_current_A": 2.164989,
+    "margin_to_model_limit_A": 0.03501100000000035
+  },
+  "fine_peak": {
+    "case": {
+      "vin_V": 14.0,
+      "L_H": 5.44e-05,
+      "C_F": 0.000656,
+      "ESR_ohm": 0.03
+    },
+    "peak_current_A": 2.18217,
+    "margin_to_model_limit_A": 0.017830000000000013
+  },
+  "largest_case_specific_differences": {
+    "startup_max": {
+      "case": {
+        "vin_V": 14.0,
+        "L_H": 8.16e-05,
+        "C_F": 0.000656,
+        "ESR_ohm": 0.03
+      },
+      "coarse": 5.104467,
+      "fine": 5.134439,
+      "absolute_difference": 0.029972000000000776
+    },
+    "pre_avg": {
+      "case": {
+        "vin_V": 10.0,
+        "L_H": 8.16e-05,
+        "C_F": 0.000656,
+        "ESR_ohm": 0.03
+      },
+      "coarse": 4.993288,
+      "fine": 5.003397,
+      "absolute_difference": 0.010108999999999924
+    },
+    "step_min": {
+      "case": {
+        "vin_V": 10.0,
+        "L_H": 5.44e-05,
+        "C_F": 0.000984,
+        "ESR_ohm": 0.03
+      },
+      "coarse": 4.82169,
+      "fine": 4.790213,
+      "absolute_difference": 0.03147700000000064
+    },
+    "step_max": {
+      "case": {
+        "vin_V": 14.0,
+        "L_H": 5.44e-05,
+        "C_F": 0.000984,
+        "ESR_ohm": 0.09
+      },
+      "coarse": 5.041789,
+      "fine": 5.020012,
+      "absolute_difference": 0.02177699999999927
+    },
+    "post_avg": {
+      "case": {
+        "vin_V": 14.0,
+        "L_H": 8.16e-05,
+        "C_F": 0.000984,
+        "ESR_ohm": 0.03
+      },
+      "coarse": 4.999967,
+      "fine": 4.980089,
+      "absolute_difference": 0.019877999999999396
+    },
+    "unload_min": {
+      "case": {
+        "vin_V": 14.0,
+        "L_H": 5.44e-05,
+        "C_F": 0.000656,
+        "ESR_ohm": 0.03
+      },
+      "coarse": 4.990199,
+      "fine": 4.976272,
+      "absolute_difference": 0.0139269999999998
+    },
+    "unload_max": {
+      "case": {
+        "vin_V": 12.0,
+        "L_H": 5.44e-05,
+        "C_F": 0.000984,
+        "ESR_ohm": 0.09
+      },
+      "coarse": 5.184576,
+      "fine": 5.222753,
+      "absolute_difference": 0.03817700000000013
+    },
+    "unloaded_avg": {
+      "case": {
+        "vin_V": 10.0,
+        "L_H": 6.8e-05,
+        "C_F": 0.00082,
+        "ESR_ohm": 0.06
+      },
+      "coarse": 5.000103,
+      "fine": 5.006669,
+      "absolute_difference": 0.006565999999999406
+    },
+    "peak_current": {
+      "case": {
+        "vin_V": 14.0,
+        "L_H": 8.16e-05,
+        "C_F": 0.000984,
+        "ESR_ohm": 0.03
+      },
+      "coarse": 2.02371,
+      "fine": 2.137732,
+      "absolute_difference": 0.11402200000000029
+    },
+    "duty_min": {
+      "case": {
+        "vin_V": 10.0,
+        "L_H": 5.44e-05,
+        "C_F": 0.000656,
+        "ESR_ohm": 0.03
+      },
+      "coarse": 1.795635e-07,
+      "fine": 8.978174e-08,
+      "absolute_difference": 8.978175999999999e-08
+    },
+    "duty_max": {
+      "case": {
+        "vin_V": 12.0,
+        "L_H": 5.44e-05,
+        "C_F": 0.000656,
+        "ESR_ohm": 0.03
+      },
+      "coarse": 0.4514523,
+      "fine": 0.4540186,
+      "absolute_difference": 0.0025663000000000213
+    }
+  }
+}

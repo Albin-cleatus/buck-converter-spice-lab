@@ -64,10 +64,11 @@ python3 verify.py
 python3 step.py
 python3 regulate.py
 python3 regulate.py --max-step-ns 50
+python3 compare_timesteps.py
 python3 -m unittest discover -s tests -v
 ```
 
-See the [simulated corner sweep](results/corners.csv), [open-loop transient](results/load_step.json), [100 ns regulated sweep](results/regulated.csv), [50 ns regulated sweep](results/regulated_50ns.csv) and [verification record](results/verification.md). GitHub Actions reruns all four simulation checks and uploads the resulting files.
+See the [simulated corner sweep](results/corners.csv), [open-loop transient](results/load_step.json), [100 ns regulated sweep](results/regulated.csv), [50 ns regulated sweep](results/regulated_50ns.csv), [timestep comparison](results/timestep_sensitivity.json) and [verification record](results/verification.md). The timestep comparison matches all 27 cases by their line voltage, L, C and ESR rather than CSV row order and identifies the largest absolute change for each measured quantity. GitHub Actions reruns the four simulation checks, generates the sensitivity report and uploads all resulting files. Passing the existing transient gates at both timesteps establishes the stated acceptance envelope; the differences in the report quantify the remaining model numerical sensitivity.
 
 Optional plot regeneration requires matplotlib 3.8 or later:
 
