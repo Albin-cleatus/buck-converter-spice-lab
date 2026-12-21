@@ -26,18 +26,23 @@ def simulate(vin: float, inductance: float = INDUCTANCE,
     case = f"regulated Vin={vin}, L={inductance}, C={capacitance}, ESR={esr}, dt≤{max_step_ns}ns"
     values = {"vin_V": vin, "L_H": inductance, "C_F": capacitance, "ESR_ohm": esr,
               **run_measurements(circuit, KEYS, case, timeout=180)}
+    validate_regulated_measurements(values)
+    return values
+
+
+def validate_regulated_measurements(values):
+    """Enforce the same acceptance criteria on simulated and persisted measurements."""
     if not all(4.95 <= values[key] <= 5.05 for key in ("pre_avg", "post_avg", "unloaded_avg")):
         raise AssertionError(f"DC regulation failed: {values}")
-    if not values["startup_max"] <= 5.25:
+    if not values["pre_avg"] <= values["startup_max"] <= 5.25:
         raise AssertionError(f"Soft-start excursion failed: {values}")
-    for event in ("step", "unload"):
-        if not 4.65 <= values[f"{event}_min"] <= values[f"{event}_max"] <= 5.35:
+    for event, average in (("step", "post_avg"), ("unload", "unloaded_avg")):
+        if not 4.65 <= values[f"{event}_min"] <= values[average] <= values[f"{event}_max"] <= 5.35:
             raise AssertionError(f"{event} excursion failed: {values}")
     if not 0 < values["peak_current"] <= PEAK_CURRENT_LIMIT_A:
         raise AssertionError(f"Inductor peak current failed: {values}")
     if not 0 <= values["duty_min"] <= values["duty_max"] <= 0.850001:
         raise AssertionError(f"Duty clamp failed: {values}")
-    return values
 
 
 def regulated_cases():

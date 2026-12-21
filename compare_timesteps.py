@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 
-from regulate import KEYS, PEAK_CURRENT_LIMIT_A, regulated_cases
+from regulate import KEYS, PEAK_CURRENT_LIMIT_A, regulated_cases, validate_regulated_measurements
 
 ROOT = Path(__file__).resolve().parent
 CASE_FIELDS = ("vin_V", "L_H", "C_F", "ESR_ohm")
@@ -30,6 +30,10 @@ def read_sweep(path):
             key = tuple(values[field] for field in CASE_FIELDS)
             if key in cases or key not in expected:
                 raise ValueError(f"Unexpected or repeated case {key} in {path}")
+            try:
+                validate_regulated_measurements(values)
+            except AssertionError as error:
+                raise ValueError(f"Regulator case {key} failed acceptance in {path}: {error}") from error
             cases[key] = {field: values[field] for field in KEYS}
     if cases.keys() != expected:
         raise ValueError(f"Missing regulator cases in {path}: {sorted(expected - cases.keys())}")
@@ -43,7 +47,20 @@ def describe_peak(sweep):
             "margin_to_model_limit_A": PEAK_CURRENT_LIMIT_A - peak}
 
 
+def same_file(first, second):
+    return (first.resolve() == second.resolve() or
+            (first.exists() and second.exists() and first.samefile(second)))
+
+
+def check_paths(coarse_path, fine_path, output_path=None):
+    if same_file(coarse_path, fine_path):
+        raise ValueError("Coarse and fine sweeps must be separate files.")
+    if output_path is not None and any(same_file(path, output_path) for path in (coarse_path, fine_path)):
+        raise ValueError("Output path must not overwrite either sweep.")
+
+
 def compare_sweeps(coarse_path, fine_path):
+    check_paths(coarse_path, fine_path)
     coarse, fine = read_sweep(coarse_path), read_sweep(fine_path)
     differences = {}
     for metric in KEYS:
@@ -63,6 +80,7 @@ def main():
     parser.add_argument("--fine", type=Path, default=ROOT / "results/regulated_50ns.csv")
     parser.add_argument("--output", type=Path, default=ROOT / "results/timestep_sensitivity.json")
     args = parser.parse_args()
+    check_paths(args.coarse, args.fine, args.output)
     result = compare_sweeps(args.coarse, args.fine)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n",
