@@ -16,6 +16,7 @@ jobs:
       - run: python3 step.py --output /tmp/load_step.json
       - run: python3 regulate.py --output /tmp/regulated.csv
       - run: python3 regulate.py --max-step-ns 50 --output /tmp/regulated_50ns.csv
+      - run: python3 compare_timesteps.py --coarse /tmp/regulated.csv --fine /tmp/regulated_50ns.csv --output /tmp/timestep_sensitivity.json
       - uses: actions/upload-artifact@v4
         with:
           name: verified-corners
@@ -24,3 +25,4 @@ jobs:
             /tmp/load_step.json
             /tmp/regulated.csv
             /tmp/regulated_50ns.csv
+            /tmp/timestep_sensitivity.json
