@@ -1,6 +1,6 @@
 # Switch-level buck converter design study
 
-[![Buck model verification](https://github.com/Albin-cleatus/trial-2/actions/workflows/ci.yml/badge.svg)](https://github.com/Albin-cleatus/trial-2/actions/workflows/ci.yml)
+[![Buck model verification](https://github.com/Albin-cleatus/buck-converter-spice-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Albin-cleatus/buck-converter-spice-lab/actions/workflows/ci.yml)
 
 A reproducible design and verification study of an asynchronous 100 kHz buck converter targeting 5 V from a 10–14 V DC input across 3.3–10 Ω resistive loads. A switch-level ngspice model checks the chosen inductance, capacitance and continuous-conduction operating region against first-order calculations. A behavioral feedback controller then addresses the open-loop design's startup overvoltage and DC load regulation.
 
